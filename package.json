@@ -1,0 +1,28 @@
+{
+  "name": "ten-more-steps",
+  "version": "1.0.0",
+  "main": "index.ts",
+  "private": true,
+  "scripts": {
+    "start": "expo start --dev-client",
+    "android": "expo run:android",
+    "test": "node --experimental-strip-types --no-warnings --test test/logic.test.ts"
+  },
+  "dependencies": {
+    "expo": "~58.1.0",
+    "expo-background-task": "~58.0.13",
+    "expo-build-properties": "~58.0.12",
+    "expo-dev-client": "~58.0.22",
+    "expo-health-connect": "^0.1.1",
+    "expo-notifications": "~58.1.10",
+    "expo-status-bar": "~58.0.5",
+    "expo-task-manager": "~58.0.14",
+    "react": "19.3.0",
+    "react-native": "0.88.1",
+    "react-native-health-connect": "^4.1.3"
+  },
+  "devDependencies": {
+    "@types/react": "~19.3.0",
+    "typescript": "~7.0.2"
+  }
+}
