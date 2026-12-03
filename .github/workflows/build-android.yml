@@ -71,6 +71,23 @@ jobs:
             --notes "Built from ${GITHUB_SHA::7}. Download ten-more-steps.apk below and open it on your Android phone." \
             2>&1 | tee ci-logs/6-release.txt
 
+      - name: Enable KVM for the emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Launch the app on an emulator
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash .github/scripts/smoke-test.sh
+
       # Saves the build logs to the "ci-logs" branch so they can be read
       # without opening the Actions page.
       - name: Save build logs
