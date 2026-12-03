@@ -8,6 +8,11 @@ on:
 permissions:
   contents: write
 
+# Explicit bash so a failure inside "cmd | tee log" still fails the step.
+defaults:
+  run:
+    shell: bash
+
 jobs:
   build:
     runs-on: ubuntu-latest

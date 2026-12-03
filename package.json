@@ -13,7 +13,6 @@
     "expo-background-task": "~58.0.13",
     "expo-build-properties": "~58.0.12",
     "expo-dev-client": "~58.0.22",
-    "expo-health-connect": "^0.1.1",
     "expo-notifications": "~58.1.10",
     "expo-status-bar": "~58.0.5",
     "expo-task-manager": "~58.0.14",
