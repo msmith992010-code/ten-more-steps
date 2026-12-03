@@ -5,7 +5,7 @@ import {
   DailyTotals, PeriodComparison, dateKey, monthComparison, pctChange, stepsNeeded, targetFor,
   weekComparison, weeklyDistance,
 } from './src/logic';
-import { getDailyTotals, requestHealthAccess } from './src/health';
+import { getDailyTotals, hasHealthAccess, requestHealthAccess } from './src/health';
 import { refreshReminder, setUpNotifications } from './src/reminder';
 import { registerBackgroundRefresh } from './src/background';
 
@@ -23,6 +23,9 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
+  // 'checking' → 'needed' (show connect button) → 'granted'
+  const [access, setAccess] = useState<'checking' | 'needed' | 'granted'>('checking');
+
   const load = useCallback(async () => {
     try {
       setError(null);
@@ -39,20 +42,45 @@ export default function App() {
     }
   }, []);
 
+  const start = useCallback(async () => {
+    try {
+      await setUpNotifications();
+      await registerBackgroundRefresh();
+    } catch {
+      // Reminders are optional; the app still works without them.
+    }
+    setAccess('granted');
+    await load();
+  }, [load]);
+
+  // On launch, only CHECK for access. Never show the permission dialog here.
   useEffect(() => {
     (async () => {
       try {
-        await requestHealthAccess();
-        await setUpNotifications();
-        await registerBackgroundRefresh();
+        if (await hasHealthAccess()) await start();
+        else setAccess('needed');
       } catch (e: any) {
-        setError(e?.message ?? 'Permission needed to read steps.');
+        setAccess('needed');
+        setError(e?.message ?? 'Could not reach Health Connect.');
       }
-      await load();
     })();
+  }, [start]);
+
+  useEffect(() => {
+    if (access !== 'granted') return;
     const sub = AppState.addEventListener('change', (s) => s === 'active' && load());
     return () => sub.remove();
-  }, [load]);
+  }, [access, load]);
+
+  const connect = async () => {
+    try {
+      setError(null);
+      await requestHealthAccess();
+      await start();
+    } catch (e: any) {
+      setError(e?.message ?? 'Step access was not allowed.');
+    }
+  };
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -64,9 +92,18 @@ export default function App() {
     <SafeAreaView style={styles.root}>
       <StatusBar style="light" />
       <Text style={styles.appName}>10 More Steps</Text>
-      <ScrollView contentContainerStyle={styles.body} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" />}>
+      <ScrollView contentContainerStyle={styles.body} refreshControl={access === 'granted' ? <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#fff" /> : undefined}>
         {error && <Text style={styles.error}>{error}</Text>}
-        {!steps && !error && <ActivityIndicator color="#fff" style={{ marginTop: 60 }} />}
+        {access === 'needed' && (
+          <View style={styles.card}>
+            <Text style={styles.cardTitle}>Connect your steps</Text>
+            <Text style={styles.note}>10 More Steps reads your daily steps and walking distance from Health Connect to set your target and show your stats.</Text>
+            <Pressable onPress={connect} style={styles.button} accessibilityRole="button">
+              <Text style={styles.buttonText}>Connect Health Connect</Text>
+            </Pressable>
+          </View>
+        )}
+        {(access === 'checking' || (access === 'granted' && !steps && !error)) && <ActivityIndicator color="#fff" style={{ marginTop: 60 }} />}
         {steps && tab === 'today' && <TodayView steps={steps} />}
         {steps && tab === 'stats' && <StatsView steps={steps} distance={distance} />}
       </ScrollView>
@@ -190,6 +227,8 @@ const styles = StyleSheet.create({
   change: { marginTop: 8, fontSize: 14, fontWeight: '700' },
   footnote: { color: '#64748b', fontSize: 13, textAlign: 'center' },
   error: { color: '#fca5a5', backgroundColor: '#450a0a', padding: 12, borderRadius: 10 },
+  button: { marginTop: 16, backgroundColor: '#22c55e', borderRadius: 12, paddingVertical: 14, alignItems: 'center' },
+  buttonText: { color: '#052e16', fontSize: 16, fontWeight: '700' },
   tabs: { flexDirection: 'row', borderTopWidth: 1, borderTopColor: '#1e293b' },
   tab: { flex: 1, paddingVertical: 14, alignItems: 'center' },
   tabActive: { borderTopWidth: 2, borderTopColor: '#22c55e' },

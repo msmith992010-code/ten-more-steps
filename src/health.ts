@@ -36,8 +36,24 @@ async function androidDaily(metric: Metric, from: Date, to: Date): Promise<Daily
 }
 
 // ---------- Public API ----------
+
+/** True if the app can already read steps (never shows a dialog). */
+export async function hasHealthAccess(): Promise<boolean> {
+  const hc = require('react-native-health-connect');
+  if (!(await hc.initialize())) return false;
+  const granted: { recordType: string; accessType: string }[] = await hc.getGrantedPermissions();
+  return granted.some((p) => p.recordType === 'Steps' && p.accessType === 'read');
+}
+
+/**
+ * Shows the Health Connect permission screen. Only call this from a user
+ * action (e.g. a button press): the library's permission handler is set up
+ * when the main screen is created, and calling it at launch can beat that
+ * and crash the app.
+ */
 export async function requestHealthAccess(): Promise<void> {
-  return androidInit();
+  await androidInit();
+  if (!(await hasHealthAccess())) throw new Error('Step access was not allowed. Tap the button to try again.');
 }
 
 /** Daily totals from `days` days ago up to now (today included, so far). */
