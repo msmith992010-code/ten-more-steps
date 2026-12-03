@@ -1,0 +1,4 @@
+APP RUNNING after 30s
+    topResumedActivity=ActivityRecord{b19e451 u0 com.example.tenmoresteps/.MainActivity t8}
+Tapped Connect: app still running
+    topResumedActivity=ActivityRecord{e94d368 u0 com.google.android.healthconnect.controller/com.android.healthconnect.controller.onboarding.OnboardingActivity t8}
