@@ -1,0 +1,1 @@
+-rw-r--r-- 1 runner runner 74381573 Dec  9 00:40 android/app/build/outputs/apk/release/app-release.apk
