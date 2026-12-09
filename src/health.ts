@@ -11,7 +11,7 @@ async function androidInit(): Promise<void> {
   await hc.requestPermission([
     { accessType: 'read', recordType: 'Steps' },
     { accessType: 'read', recordType: 'Distance' },
-    // Needed on Android 15+ so the 7pm number can refresh in the background.
+    // Needed on Android 15+ so the nudges can refresh in the background.
     { accessType: 'read', recordType: 'BackgroundAccessPermission' },
   ]);
 }

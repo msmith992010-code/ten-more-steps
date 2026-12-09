@@ -1,4 +1,4 @@
-// Background refresh so the 7pm notification has an up-to-date number.
+// Background refresh so the daily nudges have up-to-date numbers.
 // This file must be imported at app start-up (see index.ts) so the task is
 // defined before the OS tries to run it.
 import * as TaskManager from 'expo-task-manager';

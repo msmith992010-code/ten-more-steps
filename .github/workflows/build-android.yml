@@ -3,6 +3,9 @@ name: Build Android APK
 on:
   push:
     branches: [main]
+  # Pull requests get the same build and emulator check, but don't replace the "latest" release.
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -62,6 +65,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish APK as the "latest" release
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
